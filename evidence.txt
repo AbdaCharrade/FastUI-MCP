@@ -1,0 +1,48 @@
+Processing request of type ListToolsRequest
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+Processing request of type CallToolRequest
+Processing request of type CallToolRequest
+Processing request of type CallToolRequest
+Tool name: pod_evidence
+Description: 
+Retrieve synthetic Kubernetes pod status, restart count,
+exit code and previous container startup error.
+
+Use this tool when investigating application crashes
+or unexpected container restarts.
+
+Args:
+    workload: Workload identifier in the exact format
+            '<namespace>/<deployment>'.
+            The only supported workload is 'demo-dev/orders'.
+            Never provide the deployment name alone.
+Returns:
+    Pod status and diagnostic evidence.
+
+Input Schema: {'properties': {'workload': {'const': 'demo-dev/orders', 'title': 'Workload', 'type': 'string'}}, 'required': ['workload'], 'title': 'pod_evidenceArguments', 'type': 'object'}
+------------------------------------------------------------
+Tool name: rollout_diff
+Description: 
+Compare two consecutive synthetic Kubernetes deployment
+revisions and identify configuration changes.
+
+Use this tool when investigating whether a recent
+deployment introduced an application failure.
+
+Args:
+    workload: Workload identifier in the exact format
+        '<namespace>/<deployment>'.
+        The only supported workload is 'demo-dev/orders'.
+        Never provide the deployment name alone.
+
+Returns:
+    Deployment revision differences and configuration changes.
+
+Input Schema: {'properties': {'workload': {'const': 'demo-dev/orders', 'title': 'Workload', 'type': 'string'}}, 'required': ['workload'], 'title': 'rollout_diffArguments', 'type': 'object'}
+------------------------------------------------------------
+Discovered ['pod_evidence', 'rollout_diff']
+E1 | 10:06 UTC | revision 42 | CrashLoopBackOff | 5 restarts | previous exit 1 | startup: required variable DB_HOST missing
+pod_evidence rejected prod/orders
+E2 | 10:02 UTC | revision 41 -> 42 | removed ['DB_HOST'] | added ['DATABASE_HOST'] | image also changed
+rollout_diff rejected prod/orders
