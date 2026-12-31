@@ -1,29 +1,25 @@
+# Importing required modules
 import json
-
-from collections import Counter
+from collections import Counter, defaultdict
 from datetime import datetime, timezone
+from fastui_mcp.eks.classifier import classify_event
+from fastui_mcp.eks.connection import NAMESPACE, get_kubernetes_client
 from kubernetes import client
-from eks.connection import get_kubernetes_client, NAMESPACE
-from eks.classifier import classify_event
 
 
+# Count warnings by resource and reason.
 def get_warning_events() -> dict:
     """
-    Retrieve and aggregate Kubernetes warning events
-    from the configured DEV application namespace.
+    Aggregating namespace warnings without returning message text.
 
-    Return aggregated diagnostic information without
-    exposing raw event messages or resource names.
+    :return: Record counts, distinct resources and occurrences.
     """
 
     with get_kubernetes_client() as connection:
-
         api = client.CoreV1Api(connection)
 
         events = api.list_namespaced_event(
-            namespace=NAMESPACE,
-            field_selector="type=Warning",
-            _request_timeout=10
+            namespace=NAMESPACE, field_selector="type=Warning", _request_timeout=10
         ).items
 
         event_reasons = Counter()
@@ -31,9 +27,9 @@ def get_warning_events() -> dict:
         occurrences = Counter()
         categories = Counter()
         affected_resources = set()
+        uids_by_kind = defaultdict(set)
 
         for event in events:
-
             reason = event.reason or "Unknown"
             resource = event.involved_object
             kind = resource.kind or "Unknown"
@@ -52,16 +48,20 @@ def get_warning_events() -> dict:
 
             if resource.uid:
                 affected_resources.add(resource.uid)
+                uids_by_kind[kind].add(resource.uid)
 
         return {
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "namespace": NAMESPACE,
             "total_warning_records": len(events),
-            "affected_resources": len(affected_resources),
-            "resource_types": dict(resource_types),
+            "distinct_affected_resources": len(affected_resources),
+            "distinct_affected_resources_by_type": {
+                kind: len(ids) for kind, ids in uids_by_kind.items()
+            },
+            "event_records_by_resource_type": dict(resource_types),
             "event_reasons": dict(event_reasons),
             "reported_occurrences": dict(occurrences),
-            "diagnostic_categories": dict(categories)
+            "diagnostic_categories": dict(categories),
         }
 
 

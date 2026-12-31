@@ -2,24 +2,21 @@
 import json
 from collections import Counter
 from datetime import datetime, timezone
+from fastui_mcp.eks.connection import NAMESPACE, get_kubernetes_client
 from kubernetes import client
-from eks.connection import get_kubernetes_client, NAMESPACE
 
 
-# Get pod health
+# Separate pod and container counts.
 def get_pod_health() -> dict:
     """
-    Retrieving aggregated pod health information from the configured DEV application namespace
+    Summarizing namespace readiness and container states.
 
-    :return: Dictionary with health information
+    :return: Pod totals, phases and waiting reasons.
     """
 
     with get_kubernetes_client() as connection:
         api = client.CoreV1Api(connection)
-        pods = api.list_namespaced_pod(
-            namespace=NAMESPACE,
-            _request_timeout=10
-        ).items
+        pods = api.list_namespaced_pod(namespace=NAMESPACE, _request_timeout=10).items
 
         pod_phases = Counter()
         waiting_reasons = Counter()

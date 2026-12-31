@@ -1,9 +1,10 @@
+# Map warning text to a fixed label.
 def classify_event(message: str | None) -> str:
     """
-    Classify Kubernetes event messages locally.
+    Classifying a warning locally without returning its text.
 
-    Return only predefined diagnostic categories.
-    Never return the original event message.
+    :param message: Optional Kubernetes event message.
+    :return: A diagnostic category.
     """
 
     if not message:
@@ -13,7 +14,6 @@ def classify_event(message: str | None) -> str:
 
     # Container image failures
     if "image" in message and "pull" in message:
-
         if "unauthorized" in message or "access denied" in message:
             return "IMAGE_ACCESS_DENIED"
 
@@ -51,49 +51,22 @@ def classify_event(message: str | None) -> str:
 
     return "UNCLASSIFIED"
 
-if __name__ == "__main__":
 
+if __name__ == "__main__":
     test_cases = [
-        (
-            "Failed to pull image orders:latest: not found",
-            "IMAGE_NOT_FOUND"
-        ),
-        (
-            "Failed to pull image orders:latest: unauthorized",
-            "IMAGE_ACCESS_DENIED"
-        ),
-        (
-            "Failed to pull image: connection timeout",
-            "IMAGE_PULL_TIMEOUT"
-        ),
-        (
-            "Failed to get CPU utilization: no metrics returned",
-            "METRICS_UNAVAILABLE"
-        ),
-        (
-            "Insufficient memory",
-            "INSUFFICIENT_MEMORY"
-        ),
-        (
-            "Readiness probe failed",
-            "READINESS_PROBE_FAILED"
-        ),
-        (
-            "Unexpected internal application error",
-            "UNCLASSIFIED"
-        ),
-        (
-            None,
-            "UNKNOWN"
-        )
+        ("Failed to pull image orders:latest: not found", "IMAGE_NOT_FOUND"),
+        ("Failed to pull image orders:latest: unauthorized", "IMAGE_ACCESS_DENIED"),
+        ("Failed to pull image: connection timeout", "IMAGE_PULL_TIMEOUT"),
+        ("Failed to get CPU utilization: no metrics returned", "METRICS_UNAVAILABLE"),
+        ("Insufficient memory", "INSUFFICIENT_MEMORY"),
+        ("Readiness probe failed", "READINESS_PROBE_FAILED"),
+        ("Unexpected internal application error", "UNCLASSIFIED"),
+        (None, "UNKNOWN"),
     ]
 
     for message, expected in test_cases:
-
         result = classify_event(message)
 
-        assert result == expected, (
-            f"Expected {expected}, received {result}"
-        )
+        assert result == expected, f"Expected {expected}, received {result}"
 
         print(f"PASS: {result}")
