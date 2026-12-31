@@ -22,6 +22,24 @@ python -m fastui_mcp.eks.classifier
 
 The verifier starts a separate server for each scenario, checks tool discovery and responses, then attempts calls outside each scenario. “Unavailable as expected” means isolation worked. The unit tests use simulated Kubernetes responses. The classifier checks eight sample messages.
 
+## Optional Docker build from your checkout
+
+From the repository root, use Docker with BuildKit to test both scenarios and build the offline server. The first build needs registry and package index access. No local Python installation is required.
+
+```bash
+docker build --target verify -f docker/Dockerfile .
+docker build -t fastui-mcp:local -f docker/Dockerfile .
+docker run --rm -i --network none --read-only fastui-mcp:local
+```
+
+The last command waits for an MCP client on standard input. For desktop use, set the command to the absolute path of Docker and use the following arguments instead of the Python launcher. Keep `-i` and omit `-t` so the protocol stream stays intact.
+
+```json
+["run", "--rm", "-i", "--network", "none", "--read-only", "-e", "FASTUI_SCENARIO=infrastructure", "fastui-mcp:local"]
+```
+
+Change the scenario to `configuration` for the orders exercise. The image excludes the local environment file, live EKS collectors and AWS credentials. No ports or volumes are required. To replace the synthetic snapshot, insert `-v /absolute/path/demo.json:/app/fastui_mcp/fixtures/demo.json:ro` before the image name. Use only synthetic data.
+
 ## Choose a scenario
 
 Without a configuration file the server starts in infrastructure demo mode. To customize it, copy the template once. Existing shell variables take precedence.
