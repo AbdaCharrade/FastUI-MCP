@@ -1,0 +1,11 @@
+# Only the synthetic MCP server and its integration checks enter the build.
+**
+!requirements.txt
+!server.py
+!fastui_mcp/__init__.py
+!fastui_mcp/config.py
+!fastui_mcp/server.py
+!fastui_mcp/fixtures/demo.json
+!verify.py
+!tests/__init__.py
+!tests/verify.py

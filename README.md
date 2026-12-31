@@ -6,6 +6,8 @@ The repository also includes **standalone EKS diagnostics**. They run locally th
 
 [Knowledge Share and experiment findings](docs/knowledge-share.md) · [Synthetic snapshot](fastui_mcp/fixtures/demo.json) · [MCP verification](tests/verify.py)
 
+For the full walkthrough, clone the repository so you can inspect the fixtures and run the tests. If you only need the demo server, you can [pull the prebuilt image](#pull-the-prebuilt-image).
+
 ## Run the offline exercise
 
 From the repository root on macOS or Linux, use Python 3.15 (tested with 3.15.3). The initial installation needs access to a package index.
@@ -21,6 +23,37 @@ python -m fastui_mcp.eks.classifier
 ```
 
 The verifier starts a separate server for each scenario, checks tool discovery and responses, then attempts calls outside each scenario. “Unavailable as expected” means isolation worked. The unit tests use simulated Kubernetes responses. The classifier checks eight sample messages.
+
+## Optional Docker build from your checkout
+
+From the repository root, use Docker with BuildKit to test both scenarios and build the offline server. The first build needs registry and package index access. No local Python installation is required.
+
+```bash
+docker build --target verify -f docker/Dockerfile .
+docker build -t fastui-mcp:local -f docker/Dockerfile .
+docker run --rm -i --network none --read-only fastui-mcp:local
+```
+
+The last command waits for an MCP client on standard input. For desktop use, set the command to the absolute path of Docker and use the following arguments instead of the Python launcher. Keep `-i` and omit `-t` so the protocol stream stays intact.
+
+```json
+["run", "--rm", "-i", "--network", "none", "--read-only", "-e", "FASTUI_SCENARIO=infrastructure", "fastui-mcp:local"]
+```
+
+Change the scenario to `configuration` for the orders exercise. The image excludes the local environment file, live EKS collectors and AWS credentials. No ports or volumes are required. To replace the synthetic snapshot, insert `-v /absolute/path/demo.json:/app/fastui_mcp/fixtures/demo.json:ro` before the image name. Use only synthetic data.
+
+## Pull the prebuilt image
+
+The [GHCR package](https://github.com/users/AbdaCharrade/packages/container/package/fastui-mcp) is private. With package read access, you can run both demos without cloning the repository or installing Python. Docker selects the Linux ARM64 or AMD64 image automatically.
+
+If you haven't signed in to GHCR, run `docker login ghcr.io -u YOUR_GITHUB_USERNAME`. At the password prompt, enter a [GitHub personal access token (classic) with `read:packages`](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry#authenticating-to-the-container-registry).
+
+```bash
+docker pull ghcr.io/abdacharrade/fastui-mcp:1.0.0
+docker run --rm -i --network none --read-only ghcr.io/abdacharrade/fastui-mcp:1.0.0
+```
+
+The server waits silently for an MCP client. Press Ctrl+C to stop a manual run. For Claude Desktop, use the [Docker arguments above](#optional-docker-build-from-your-checkout) with `ghcr.io/abdacharrade/fastui-mcp:1.0.0` in place of `fastui-mcp:local`. The host starts the container itself. The following file-based setup applies only to a Python checkout.
 
 ## Choose a scenario
 
