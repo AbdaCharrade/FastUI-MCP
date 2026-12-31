@@ -1,0 +1,41 @@
+{
+  "namespace": "demo-shop",
+  "timestamp": "2026-01-15T10:00:00Z",
+  "health": {
+    "total_pods": 5,
+    "ready_pods": 3,
+    "not_ready_pods": 2,
+    "pod_phases": {
+      "Running": 3,
+      "Pending": 2
+    },
+    "waiting_reasons": {
+      "ImagePullBackOff": 2
+    }
+  },
+  "warnings": {
+    "total_warning_records": 4,
+    "distinct_affected_resources": 3,
+    "event_records_by_resource_type": {
+      "Pod": 3,
+      "HorizontalPodAutoscaler": 1
+    },
+    "distinct_affected_resources_by_type": {
+      "Pod": 2,
+      "HorizontalPodAutoscaler": 1
+    },
+    "event_reasons": {
+      "Failed": 3,
+      "FailedGetResourceMetric": 1
+    },
+    "reported_occurrences": {
+      "Failed": 42,
+      "FailedGetResourceMetric": 7
+    },
+    "diagnostic_categories": {
+      "IMAGE_NOT_FOUND": 1,
+      "IMAGE_PULL_FAILED": 2,
+      "METRICS_UNAVAILABLE": 1
+    }
+  }
+}

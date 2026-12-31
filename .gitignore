@@ -1,1 +1,23 @@
-.venv*
+# Local environment configuration
+.config/.env
+.config/.env.*
+!.config/.env.example
+
+# Python virtual environments
+.venv*/
+
+# Python bytecode and cache
+__pycache__/
+*.py[cod]
+
+# IDE configuration
+.idea/
+.vscode/
+
+# macOS
+.DS_Store
+.ruff_cache/
+.pytest_cache/
+*.egg-info/
+build/
+dist/
